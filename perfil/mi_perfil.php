@@ -3,6 +3,42 @@
 
 require_once __DIR__ . "/../includes/verificar_sesion.php";
 require_once __DIR__ . "/../config/conexion.php";
+require_once __DIR__ . "/../includes/idioma.php";
+
+// Traducciones adicionales del perfil
+$textos_perfil = [
+
+    'es' => [
+        'id_usuario' => 'ID de usuario',
+        'rol_usuario' => 'Usuario',
+        'rol_admin' => 'Administrador',
+        'confirmar_nueva' => 'Confirmar nueva contraseña',
+        'datos_actualizados' => 'Datos actualizados correctamente.',
+        'error_actualizar' => 'No se pudieron actualizar los datos.',
+        'admin_protegido' => 'No puedes cambiar el usuario administrador.',
+        'password_admin' => 'La contraseña del administrador debe conservarse.',
+        'password_incorrecta' => 'La contraseña actual es incorrecta.',
+        'password_actualizada' => 'Contraseña actualizada correctamente.'
+    ],
+
+    'en' => [
+        'id_usuario' => 'User ID',
+        'rol_usuario' => 'User',
+        'rol_admin' => 'Administrator',
+        'confirmar_nueva' => 'Confirm new password',
+        'datos_actualizados' => 'Information updated successfully.',
+        'error_actualizar' => 'Information could not be updated.',
+        'admin_protegido' => 'You cannot change the administrator username.',
+        'password_admin' => 'The administrator password must remain unchanged.',
+        'password_incorrecta' => 'The current password is incorrect.',
+        'password_actualizada' => 'Password updated successfully.'
+    ]
+];
+
+$traducciones = array_merge(
+    $traducciones,
+    $textos_perfil[$idioma]
+);
 
 $id_usuario = $_SESSION['id_usuario'];
 
@@ -38,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_POST['csrf_token'] ?? ""
     )) {
 
-        $error = "Solicitud no valida.";
+        $error = traducir('solicitud_invalida');
 
     } elseif ($accion === "actualizar_datos") {
 
@@ -51,29 +87,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($nombre) || empty($nombre_usuario) ||
             empty($correo)) {
 
-            $error = "Completa los campos obligatorios.";
+            $error = traducir('campos_obligatorios');
 
         } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
 
-            $error = "Ingresa un correo valido.";
+            $error = traducir('correo_invalido');
 
         } elseif (!preg_match(
             '/^[a-zA-Z0-9_]{3,50}$/',
             $nombre_usuario
         )) {
 
-            $error = "El nombre de usuario no es valido.";
+            $error = traducir('usuario_invalido');
 
         } elseif (mb_strlen($nombre) > 100 ||
                   mb_strlen($correo) > 150 ||
                   mb_strlen($telefono) > 20) {
 
-            $error = "Uno de los campos es demasiado largo.";
+            $error = traducir('longitud_invalida');
 
         } elseif ($usuario['rol'] === "admin" &&
                   $nombre_usuario !== $usuario['usuario']) {
 
-            $error = "No puedes cambiar el usuario administrador.";
+            $error = traducir('admin_protegido');
 
         } else {
 
@@ -96,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($consulta->num_rows > 0) {
 
-                $error = "El usuario o correo ya esta registrado.";
+                $error = traducir('usuario_duplicado');
 
             } else {
 
@@ -131,13 +167,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $usuario['correo'] = $correo;
                     $usuario['telefono'] = $telefono;
 
-                    $exito = "Datos actualizados correctamente.";
+                    $exito = traducir('datos_actualizados');
 
                 } catch (mysqli_sql_exception $e) {
 
-                    error_log($e->getMessage());
-                    $error = "No se pudieron actualizar los datos.";
+                    if ($e->getCode() === 1062) {
 
+                        $error = traducir('usuario_duplicado');
+
+                    } else {
+
+                        error_log($e->getMessage());
+                        $error = traducir('error_actualizar');
+
+                    }
                 }
 
                 $actualizar->close();
@@ -154,23 +197,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($usuario['rol'] === "admin") {
 
-            $error = "La contrasena del administrador debe conservarse.";
+            $error = traducir('password_admin');
 
         } elseif (!password_verify(
             $actual,
             $usuario['password']
         )) {
 
-            $error = "La contrasena actual es incorrecta.";
+            $error = traducir('password_incorrecta');
 
         } elseif (strlen($nueva) < 8 ||
                   strlen($nueva) > 72) {
 
-            $error = "La nueva contrasena debe tener entre 8 y 72 bytes.";
+            $error = traducir('password_longitud');
 
         } elseif ($nueva !== $confirmar) {
 
-            $error = "Las contrasenas no coinciden.";
+            $error = traducir('password_no_coincide');
 
         } else {
 
@@ -190,19 +233,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $id_usuario
             );
 
-            $actualizar->execute();
+            try {
+
+                $actualizar->execute();
+
+                session_regenerate_id(true);
+
+                $exito = traducir('password_actualizada');
+
+            } catch (mysqli_sql_exception $e) {
+
+                error_log($e->getMessage());
+                $error = traducir('error_actualizar');
+
+            }
+
             $actualizar->close();
-
-            session_regenerate_id(true);
-
-            $exito = "Contrasena actualizada correctamente.";
         }
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idioma) ?>">
 
 <head>
 
@@ -211,7 +264,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Mi perfil - PawMatch</title>
+    <title><?= traducir('perfil') ?> - PawMatch</title>
 
 </head>
 
@@ -219,18 +272,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <h1>PawMatch</h1>
 
-    <h2>Mi perfil</h2>
+    <!-- Selector de idiomas -->
 
-    <p>Consulta y actualiza tu información personal.</p>
+    <p>
+        <?= traducir('idioma') ?>:
 
-    <a href="../index.php">Regresar al inicio</a>
+        <a href="../cambiar_idioma.php?idioma=es&amp;pagina=perfil/mi_perfil.php">
+            Español
+        </a>
+
+        |
+
+        <a href="../cambiar_idioma.php?idioma=en&amp;pagina=perfil/mi_perfil.php">
+            English
+        </a>
+    </p>
+
+    <hr>
+
+    <h2><?= traducir('perfil') ?></h2>
+
+    <p><?= traducir('descripcion_perfil') ?></p>
+
+    <a href="../index.php">
+        <?= traducir('regresar_inicio') ?>
+    </a>
 
     <hr>
 
     <?php if ($error !== ""): ?>
 
         <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+            <?= $error ?>
         </p>
 
     <?php endif; ?>
@@ -238,12 +311,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if ($exito !== ""): ?>
 
         <p style="color: green;">
-            <?= htmlspecialchars($exito) ?>
+            <?= $exito ?>
         </p>
 
     <?php endif; ?>
 
-    <h3>Información personal</h3>
+    <h3><?= traducir('informacion_personal') ?></h3>
 
     <form method="POST">
 
@@ -255,16 +328,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                name="csrf_token"
                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-        <label>ID de usuario:</label>
+        <label><?= traducir('id_usuario') ?>:</label>
         <br>
 
         <input type="text"
-               value="<?= htmlspecialchars((string) $usuario['id_usuario']) ?>"
+               value="<?= (int) $usuario['id_usuario'] ?>"
                disabled>
 
         <br><br>
 
-        <label>Nombre completo:</label>
+        <label><?= traducir('nombre') ?>:</label>
         <br>
 
         <input type="text"
@@ -275,7 +348,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <br><br>
 
-        <label>Nombre de usuario:</label>
+        <label><?= traducir('usuario') ?>:</label>
         <br>
 
         <input type="text"
@@ -287,7 +360,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <br><br>
 
-        <label>Correo electrónico:</label>
+        <label><?= traducir('correo') ?>:</label>
         <br>
 
         <input type="email"
@@ -298,7 +371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <br><br>
 
-        <label>Teléfono:</label>
+        <label><?= traducir('telefono') ?>:</label>
         <br>
 
         <input type="tel"
@@ -308,17 +381,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <br><br>
 
-        <label>Rol:</label>
+        <label><?= traducir('rol') ?>:</label>
         <br>
 
         <input type="text"
-               value="<?= htmlspecialchars($usuario['rol']) ?>"
+               value="<?= traducir(
+                   $usuario['rol'] === 'admin'
+                   ? 'rol_admin'
+                   : 'rol_usuario'
+               ) ?>"
                disabled>
 
         <br><br>
 
         <button type="submit">
-            Guardar cambios
+            <?= traducir('guardar_cambios') ?>
         </button>
 
     </form>
@@ -327,7 +404,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <hr>
 
-        <h3>Cambiar contraseña</h3>
+        <h3><?= traducir('cambiar_password') ?></h3>
 
         <form method="POST">
 
@@ -339,7 +416,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                    name="csrf_token"
                    value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-            <label>Contraseña actual:</label>
+            <label><?= traducir('password_actual') ?>:</label>
             <br>
 
             <input type="password"
@@ -349,7 +426,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <br><br>
 
-            <label>Nueva contraseña:</label>
+            <label><?= traducir('password_nueva') ?>:</label>
             <br>
 
             <input type="password"
@@ -360,7 +437,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <br><br>
 
-            <label>Confirmar nueva contraseña:</label>
+            <label><?= traducir('confirmar_nueva') ?>:</label>
             <br>
 
             <input type="password"
@@ -372,7 +449,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <br><br>
 
             <button type="submit">
-                Actualizar contraseña
+                <?= traducir('actualizar_password') ?>
             </button>
 
         </form>
@@ -388,7 +465,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
         <button type="submit">
-            Cerrar sesión
+            <?= traducir('cerrar_sesion') ?>
         </button>
 
     </form>

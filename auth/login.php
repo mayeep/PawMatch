@@ -4,6 +4,7 @@
 session_start();
 
 require_once __DIR__ . "/../config/conexion.php";
+require_once __DIR__ . "/../includes/idioma.php";
 
 // Evitar almacenar la pagina en cache
 header("Cache-Control: no-store, no-cache, must-revalidate");
@@ -32,11 +33,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? "")) {
 
-        $error = "Solicitud no valida.";
+        $error = traducir('solicitud_invalida');
 
     } elseif (empty($identificador) || empty($password)) {
 
-        $error = "Completa todos los campos.";
+        $error = traducir('campos_obligatorios');
 
     } else {
 
@@ -62,7 +63,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Verificar la contrasena
         if ($cuenta && password_verify($password, $cuenta['password'])) {
 
-            // Regenerar el identificador de sesion
             session_regenerate_id(true);
 
             // Guardar los datos de la sesion
@@ -76,12 +76,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt->close();
 
             // Redirigir a la pagina principal
-            header("Location: ../index.php");
+            header("Location: ../index.php", true, 303);
             exit();
 
         } else {
 
-            $error = "Usuario o contrasena incorrectos.";
+            $error = traducir('credenciales_incorrectas');
 
         }
 
@@ -91,29 +91,49 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idioma) ?>">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Iniciar sesión - PawMatch</title>
+    <title><?= traducir('iniciar_sesion') ?> - PawMatch</title>
+
 </head>
 
 <body>
 
     <h1>PawMatch</h1>
 
-    <h2>Iniciar sesión</h2>
+    <!-- Selector de idiomas -->
 
-    <p>Tu próximo mejor amigo te está esperando.</p>
+    <p>
+        <?= traducir('idioma') ?>:
+
+        <a href="../cambiar_idioma.php?idioma=es&amp;pagina=auth/login.php">
+            Español
+        </a>
+
+        |
+
+        <a href="../cambiar_idioma.php?idioma=en&amp;pagina=auth/login.php">
+            English
+        </a>
+    </p>
+
+    <hr>
+
+    <h2><?= traducir('iniciar_sesion') ?></h2>
+
+    <p><?= traducir('eslogan_login') ?></p>
 
     <?php if ($error !== ""): ?>
 
         <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+            <?= $error ?>
         </p>
 
     <?php endif; ?>
@@ -124,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                name="csrf_token"
                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-        <label>Nombre de usuario o correo electrónico:</label>
+        <label><?= traducir('usuario_o_correo') ?>:</label>
         <br>
 
         <input type="text"
@@ -136,7 +156,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <br><br>
 
-        <label>Contraseña:</label>
+        <label><?= traducir('password') ?>:</label>
         <br>
 
         <input type="password"
@@ -147,15 +167,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <br><br>
 
         <button type="submit">
-            Iniciar sesión
+            <?= traducir('iniciar_sesion') ?>
         </button>
 
     </form>
 
     <p>
-        ¿No tienes una cuenta?
-        <a href="registro.php">Regístrate</a>
+        <?= traducir('no_tienes_cuenta') ?>
+
+        <a href="registro.php">
+            <?= traducir('registrate') ?>
+        </a>
     </p>
 
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+
 </body>
+
 </html>

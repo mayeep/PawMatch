@@ -4,6 +4,12 @@
 session_start();
 
 require_once __DIR__ . "/../config/conexion.php";
+require_once __DIR__ . "/../includes/idioma.php";
+
+// Evitar almacenar la pagina en cache
+header("Cache-Control: no-store, no-cache, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
 
 // Si ya inicio sesion, redirigir al inicio
 if (isset($_SESSION['id_usuario'])) {
@@ -19,12 +25,12 @@ $usuario = "";
 $correo = "";
 $telefono = "";
 
-// Token de seguridad del formulario
+// Token de seguridad
 if (!isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Comprobar si se envio el formulario
+// Procesar el formulario
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $nombre = trim($_POST['nombre'] ?? "");
@@ -35,38 +41,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $confirmar = $_POST['confirmar'] ?? "";
 
     // Validar los datos
-    if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? "")) {
+    if (!hash_equals(
+        $_SESSION['csrf_token'],
+        $_POST['csrf_token'] ?? ""
+    )) {
 
-        $error = "Solicitud no valida.";
+        $error = traducir('solicitud_invalida');
 
     } elseif (empty($nombre) || empty($usuario) ||
               empty($correo) || empty($password) ||
               empty($confirmar)) {
 
-        $error = "Completa todos los campos obligatorios.";
+        $error = traducir('campos_obligatorios');
 
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
 
-        $error = "Ingresa un correo electronico valido.";
+        $error = traducir('correo_invalido');
 
     } elseif (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $usuario)) {
 
-        $error = "El usuario debe tener entre 3 y 50 caracteres, sin espacios.";
+        $error = traducir('usuario_invalido');
 
     } elseif (mb_strlen($nombre) > 100 ||
               mb_strlen($correo) > 150 ||
               mb_strlen($telefono) > 20) {
 
-        $error = "Uno de los campos supera la longitud permitida.";
+        $error = traducir('longitud_invalida');
 
     } elseif (strlen($password) < 8 ||
               strlen($password) > 72) {
 
-        $error = "La contrasena debe tener entre 8 y 72 bytes.";
+        $error = traducir('password_longitud');
 
     } elseif ($password !== $confirmar) {
 
-        $error = "Las contrasenas no coinciden.";
+        $error = traducir('password_no_coincide');
 
     } else {
 
@@ -82,7 +91,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if ($consulta->num_rows > 0) {
 
-            $error = "El usuario o correo ya esta registrado.";
+            $error = traducir('usuario_duplicado');
 
         } else {
 
@@ -115,7 +124,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 $stmt->execute();
 
-                $exito = "Cuenta creada correctamente.";
+                $exito = traducir('registro_exitoso');
 
                 $nombre = "";
                 $usuario = "";
@@ -125,12 +134,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             } catch (mysqli_sql_exception $e) {
 
                 if ($e->getCode() === 1062) {
-                    $error = "El usuario o correo ya esta registrado.";
-                } else {
-                    error_log($e->getMessage());
-                    $error = "No se pudo completar el registro.";
-                }
 
+                    $error = traducir('usuario_duplicado');
+
+                } else {
+
+                    error_log($e->getMessage());
+                    $error = traducir('error_registro');
+
+                }
             }
 
             $stmt->close();
@@ -142,33 +154,59 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idioma) ?>">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Registro - PawMatch</title>
+    <title><?= traducir('registro') ?> - PawMatch</title>
+
 </head>
 
 <body>
 
     <h1>PawMatch</h1>
-    <h2>Crea tu cuenta</h2>
 
-    <p>Encuentra a tu próximo mejor amigo.</p>
+    <!-- Selector de idiomas -->
+
+    <p>
+        <?= traducir('idioma') ?>:
+
+        <a href="../cambiar_idioma.php?idioma=es&amp;pagina=auth/registro.php">
+            Español
+        </a>
+
+        |
+
+        <a href="../cambiar_idioma.php?idioma=en&amp;pagina=auth/registro.php">
+            English
+        </a>
+    </p>
+
+    <hr>
+
+    <h2><?= traducir('crea_tu_cuenta') ?></h2>
+
+    <p><?= traducir('eslogan') ?></p>
 
     <?php if ($error !== ""): ?>
+
         <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+            <?= $error ?>
         </p>
+
     <?php endif; ?>
 
     <?php if ($exito !== ""): ?>
+
         <p style="color: green;">
-            <?= htmlspecialchars($exito) ?>
+            <?= $exito ?>
         </p>
+
     <?php endif; ?>
 
     <form method="POST">
@@ -177,8 +215,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                name="csrf_token"
                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-        <label>Nombre completo:</label>
+        <label><?= traducir('nombre') ?>:</label>
         <br>
+
         <input type="text"
                name="nombre"
                maxlength="100"
@@ -187,8 +226,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <br><br>
 
-        <label>Nombre de usuario:</label>
+        <label><?= traducir('usuario') ?>:</label>
         <br>
+
         <input type="text"
                name="usuario"
                maxlength="50"
@@ -197,8 +237,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <br><br>
 
-        <label>Correo electrónico:</label>
+        <label><?= traducir('correo') ?>:</label>
         <br>
+
         <input type="email"
                name="correo"
                maxlength="150"
@@ -207,8 +248,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <br><br>
 
-        <label>Teléfono (opcional):</label>
+        <label>
+            <?= traducir('telefono') ?>
+            (<?= traducir('opcional') ?>):
+        </label>
         <br>
+
         <input type="tel"
                name="telefono"
                maxlength="20"
@@ -216,8 +261,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <br><br>
 
-        <label>Contraseña:</label>
+        <label><?= traducir('password') ?>:</label>
         <br>
+
         <input type="password"
                name="password"
                minlength="8"
@@ -226,8 +272,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <br><br>
 
-        <label>Confirmar contraseña:</label>
+        <label><?= traducir('confirmar_password') ?>:</label>
         <br>
+
         <input type="password"
                name="confirmar"
                minlength="8"
@@ -237,15 +284,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <br><br>
 
         <button type="submit">
-            Crear cuenta
+            <?= traducir('crear_cuenta') ?>
         </button>
 
     </form>
 
     <p>
-        ¿Ya tienes una cuenta?
-        <a href="login.php">Inicia sesión</a>
+
+        <?= traducir('ya_tienes_cuenta') ?>
+
+        <a href="login.php">
+            <?= traducir('iniciar_sesion') ?>
+        </a>
+
     </p>
 
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+
 </body>
+
 </html>

@@ -20,6 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
     exit("Solicitud no valida.");
 }
 
+// Conservar el idioma seleccionado
+$idioma = $_SESSION['idioma'] ?? 'es';
+
 // Eliminar todas las variables de sesion
 $_SESSION = array();
 
@@ -42,6 +45,12 @@ if (ini_get("session.use_cookies")) {
 // Destruir la sesion
 session_destroy();
 
-// Regresar al inicio de sesion
-header("Location: login.php", true, 303);
+// Regresar al login conservando el idioma
+header(
+    "Location: ../cambiar_idioma.php?idioma=" .
+    urlencode($idioma) . "&pagina=auth/login.php",
+    true,
+    303
+);
+
 exit();
