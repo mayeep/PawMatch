@@ -25,6 +25,10 @@ require_once __DIR__ . "/includes/verificar_sesion.php";
 
     <p>Has iniciado sesión correctamente.</p>
 
+    <a href="perfil/mi_perfil.php">Mi perfil</a>
+
+    <br><br>
+
     <h3>Información de la sesión</h3>
 
     <p>
