@@ -354,173 +354,405 @@ while ($fila = $resultado->fetch_assoc()) {
     <title><?= htmlspecialchars($texto['titulo'], ENT_QUOTES, 'UTF-8') ?> - PawMatch</title>
 
     <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        /* Encabezado */
+        .solicitudes-header {
+            margin-bottom: 30px;
+        }
+
+        .solicitudes-header h2 {
+            margin-bottom: 8px;
+        }
+
+        .btn-volver {
+            display: inline-block;
+            margin: 12px 0;
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: #eee8fa;
+            color: #6844a5;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-volver:hover {
+            background: #dfd1f5;
+            transform: translateY(-2px);
+        }
+
+        /* Mensajes */
+        .mensaje-solicitud {
+            padding: 14px 18px;
+            margin: 20px 0;
+            border-radius: 10px;
+            background: #eee8fa;
+            color: #563b83;
+        }
+
+        /* Distribución de tarjetas */
+        .solicitudes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        /* Tarjeta */
+        .solicitud-card {
+            background: #fff;
+            border: 1px solid #e7def2;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(70, 45, 100, 0.07);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .solicitud-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(70, 45, 100, 0.12);
+        }
+
+        .solicitud-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .solicitud-numero {
+            color: #7956a8;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Estados */
+        .estado-solicitud {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .estado-pendiente {
+            background: #fff1c9;
+            color: #946300;
+        }
+
+        .estado-aprobada {
+            background: #d9f3df;
+            color: #24733b;
+        }
+
+        .estado-rechazada {
+            background: #f9dddd;
+            color: #a33333;
+        }
+
+        /* Secciones de información */
+        .solicitud-seccion {
+            margin-bottom: 18px;
+        }
+
+        .solicitud-seccion h3 {
+            color: #6844a5;
+            font-size: 17px;
+            margin: 0 0 10px;
+        }
+
+        .solicitud-seccion p {
+            margin: 6px 0;
+            color: #494454;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .solicitud-etiqueta {
+            font-weight: bold;
+            color: #37313f;
+        }
+
+        .solicitud-motivo {
+            padding: 14px;
+            background: #f7f3fb;
+            border-radius: 12px;
+            color: #494454;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .solicitud-fecha {
+            font-size: 13px;
+            color: #625b6b;
+        }
+
+        .solicitud-divider {
+            border: 0;
+            border-top: 1px solid #eee7f5;
+            margin: 17px 0;
+        }
+
+        /* Botones */
+        .solicitud-acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .solicitud-acciones form {
+            flex: 1;
+            margin: 0;
+        }
+
+        .solicitud-acciones button {
+            width: 100%;
+            padding: 11px 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-aprobar {
+            background: #d9f3df;
+            color: #24733b;
+        }
+
+        .btn-aprobar:hover {
+            background: #bce8c7;
+        }
+
+        .btn-rechazar {
+            background: #f9dddd;
+            color: #a33333;
+        }
+
+        .btn-rechazar:hover {
+            background: #f1c4c4;
+        }
+
+        .solicitud-procesada {
+            margin-top: 20px;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            background: #f5f2f8;
+            color: #625b6b;
+            font-size: 14px;
+        }
+
+        .solicitudes-vacias {
+            padding: 35px 20px;
+            text-align: center;
+            background: #f7f3fb;
+            border-radius: 15px;
+            color: #494454;
+        }
+    </style>
 </head>
 
 <body>
 
 <main class="container">
 
-    <h1>PawMatch</h1>
+    <header class="solicitudes-header">
+        <h1>PawMatch</h1>
 
-    <h2><?= htmlspecialchars($texto['titulo'], ENT_QUOTES, 'UTF-8') ?></h2>
+        <h2>
+            <?= htmlspecialchars($texto['titulo'], ENT_QUOTES, 'UTF-8') ?>
+        </h2>
 
-    <p><?= htmlspecialchars($texto['descripcion'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p>
+            <?= htmlspecialchars($texto['descripcion'], ENT_QUOTES, 'UTF-8') ?>
+        </p>
 
-    <p>
-        <a href="../index.php">
-            <?= htmlspecialchars($texto['regresar'], ENT_QUOTES, 'UTF-8') ?>
+        <a href="../index.php" class="btn-volver">
+            ← <?= htmlspecialchars($texto['regresar'], ENT_QUOTES, 'UTF-8') ?>
         </a>
-    </p>
-
-    <hr>
+    </header>
 
     <?php if (in_array($mensaje_flash, $mensajes, true)): ?>
-        <p>
+        <div class="mensaje-solicitud">
             <?= htmlspecialchars($texto[$mensaje_flash], ENT_QUOTES, 'UTF-8') ?>
-        </p>
+        </div>
     <?php endif; ?>
 
     <?php if (empty($solicitudes)): ?>
 
-        <p><?= htmlspecialchars($texto['sin_solicitudes'], ENT_QUOTES, 'UTF-8') ?></p>
+        <div class="solicitudes-vacias">
+            <h3>🐾</h3>
+            <p>
+                <?= htmlspecialchars($texto['sin_solicitudes'], ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        </div>
 
     <?php else: ?>
 
-        <table border="1" cellpadding="8">
+        <section class="solicitudes-grid">
 
-            <thead>
-                <tr>
-                    <th><?= htmlspecialchars($texto['id'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['usuario'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['correo'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['telefono'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['perro'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['motivo'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['fecha'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['estado'], ENT_QUOTES, 'UTF-8') ?></th>
-                    <th><?= htmlspecialchars($texto['acciones'], ENT_QUOTES, 'UTF-8') ?></th>
-                </tr>
-            </thead>
+            <?php foreach ($solicitudes as $solicitud): ?>
 
-            <tbody>
+                <article class="solicitud-card">
 
-                <?php foreach ($solicitudes as $solicitud): ?>
+                    <div class="solicitud-superior">
 
-                    <tr>
-
-                        <td>
+                        <span class="solicitud-numero">
+                            <?= htmlspecialchars($texto['id'], ENT_QUOTES, 'UTF-8') ?>
                             <?= (int) $solicitud['id_solicitud'] ?>
-                        </td>
+                        </span>
 
-                        <td>
-                            <?= htmlspecialchars($solicitud['nombre_usuario'], ENT_QUOTES, 'UTF-8') ?>
-                            <br>
-                            (@<?= htmlspecialchars($solicitud['usuario'], ENT_QUOTES, 'UTF-8') ?>)
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($solicitud['correo'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars(
-                                $solicitud['telefono'] ?? $texto['sin_dato'],
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($solicitud['nombre_perro'], ENT_QUOTES, 'UTF-8') ?>
-                            <br>
-                            <?= htmlspecialchars($solicitud['raza'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-
-                        <td>
-                            <?= nl2br(htmlspecialchars($solicitud['motivo'], ENT_QUOTES, 'UTF-8')) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($solicitud['fecha_solicitud'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-
-                        <td>
+                        <span class="estado-solicitud estado-<?= htmlspecialchars($solicitud['estado'], ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(
                                 $texto[$solicitud['estado']] ?? $solicitud['estado'],
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>
-                        </td>
+                        </span>
 
-                        <td>
+                    </div>
 
-                            <?php if ($solicitud['estado'] === 'pendiente'): ?>
+                    <div class="solicitud-seccion">
 
-                                <form method="POST">
+                        <h3>👤 <?= htmlspecialchars($texto['usuario'], ENT_QUOTES, 'UTF-8') ?></h3>
 
-                                    <input
-                                        type="hidden"
-                                        name="csrf_token"
-                                        value="<?= htmlspecialchars($_SESSION['csrf_admin_solicitudes'], ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                        <p>
+                            <span class="solicitud-etiqueta">
+                                <?= htmlspecialchars($solicitud['nombre_usuario'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                            (@<?= htmlspecialchars($solicitud['usuario'], ENT_QUOTES, 'UTF-8') ?>)
+                        </p>
 
-                                    <input
-                                        type="hidden"
-                                        name="id_solicitud"
-                                        value="<?= (int) $solicitud['id_solicitud'] ?>"
-                                    >
+                        <p>
+                            <span class="solicitud-etiqueta">
+                                <?= htmlspecialchars($texto['correo'], ENT_QUOTES, 'UTF-8') ?>:
+                            </span>
+                            <?= htmlspecialchars($solicitud['correo'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
 
-                                    <button
-                                        type="submit"
-                                        name="accion"
-                                        value="aprobar"
-                                        onclick="return confirm('<?= htmlspecialchars($texto['confirmar_aprobar'], ENT_QUOTES, 'UTF-8') ?>')"
-                                    >
-                                        <?= htmlspecialchars($texto['aprobar'], ENT_QUOTES, 'UTF-8') ?>
-                                    </button>
+                        <p>
+                            <span class="solicitud-etiqueta">
+                                <?= htmlspecialchars($texto['telefono'], ENT_QUOTES, 'UTF-8') ?>:
+                            </span>
+                            <?= htmlspecialchars(
+                                $solicitud['telefono'] ?: $texto['sin_dato'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+                        </p>
 
-                                </form>
+                    </div>
 
-                                <form method="POST">
+                    <hr class="solicitud-divider">
 
-                                    <input
-                                        type="hidden"
-                                        name="csrf_token"
-                                        value="<?= htmlspecialchars($_SESSION['csrf_admin_solicitudes'], ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                    <div class="solicitud-seccion">
 
-                                    <input
-                                        type="hidden"
-                                        name="id_solicitud"
-                                        value="<?= (int) $solicitud['id_solicitud'] ?>"
-                                    >
+                        <h3>🐶 <?= htmlspecialchars($texto['perro'], ENT_QUOTES, 'UTF-8') ?></h3>
 
-                                    <button
-                                        type="submit"
-                                        name="accion"
-                                        value="rechazar"
-                                        onclick="return confirm('<?= htmlspecialchars($texto['confirmar_rechazar'], ENT_QUOTES, 'UTF-8') ?>')"
-                                    >
-                                        <?= htmlspecialchars($texto['rechazar'], ENT_QUOTES, 'UTF-8') ?>
-                                    </button>
+                        <p>
+                            <span class="solicitud-etiqueta">
+                                <?= htmlspecialchars($solicitud['nombre_perro'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        </p>
 
-                                </form>
+                        <p>
+                            <?= htmlspecialchars($solicitud['raza'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
 
-                            <?php else: ?>
+                    </div>
 
-                                —
+                    <hr class="solicitud-divider">
 
-                            <?php endif; ?>
+                    <div class="solicitud-seccion">
 
-                        </td>
+                        <h3>💬 <?= htmlspecialchars($texto['motivo'], ENT_QUOTES, 'UTF-8') ?></h3>
 
-                    </tr>
+                        <div class="solicitud-motivo">
+                            <?= nl2br(htmlspecialchars($solicitud['motivo'], ENT_QUOTES, 'UTF-8')) ?>
+                        </div>
 
-                <?php endforeach; ?>
+                    </div>
 
-            </tbody>
+                    <p class="solicitud-fecha">
+                        📅
+                        <strong><?= htmlspecialchars($texto['fecha'], ENT_QUOTES, 'UTF-8') ?>:</strong>
+                        <?= htmlspecialchars($solicitud['fecha_solicitud'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
 
-        </table>
+                    <?php if ($solicitud['estado'] === 'pendiente'): ?>
+
+                        <div class="solicitud-acciones">
+
+                            <form method="POST">
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars($_SESSION['csrf_admin_solicitudes'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="id_solicitud"
+                                    value="<?= (int) $solicitud['id_solicitud'] ?>"
+                                >
+
+                                <button
+                                    type="submit"
+                                    name="accion"
+                                    value="aprobar"
+                                    class="btn-aprobar"
+                                    onclick="return confirm(<?= htmlspecialchars(json_encode($texto['confirmar_aprobar']), ENT_QUOTES, 'UTF-8') ?>)"
+                                >
+                                    ✓ <?= htmlspecialchars($texto['aprobar'], ENT_QUOTES, 'UTF-8') ?>
+                                </button>
+
+                            </form>
+
+                            <form method="POST">
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars($_SESSION['csrf_admin_solicitudes'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="id_solicitud"
+                                    value="<?= (int) $solicitud['id_solicitud'] ?>"
+                                >
+
+                                <button
+                                    type="submit"
+                                    name="accion"
+                                    value="rechazar"
+                                    class="btn-rechazar"
+                                    onclick="return confirm(<?= htmlspecialchars(json_encode($texto['confirmar_rechazar']), ENT_QUOTES, 'UTF-8') ?>)"
+                                >
+                                    ✕ <?= htmlspecialchars($texto['rechazar'], ENT_QUOTES, 'UTF-8') ?>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="solicitud-procesada">
+                            <?= htmlspecialchars($texto[$solicitud['estado']], ENT_QUOTES, 'UTF-8') ?>
+                        </div>
+
+                    <?php endif; ?>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </section>
 
     <?php endif; ?>
 

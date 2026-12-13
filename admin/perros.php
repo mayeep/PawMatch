@@ -33,8 +33,18 @@ $textos = [
         'exito' => '¡El perro se registró correctamente!',
         'error' => 'No se pudo registrar el perro.',
         'seleccionar' => 'Selecciona una opción',
-        'regresar' => 'Volver al inicio'
+        'regresar' => 'Volver al inicio',
+        'acciones' => 'Acciones',
+        'editar' => 'Editar',
+        'eliminar' => 'Eliminar',
+        'marcar_adoptado' => 'Marcar como adoptado',
+        'marcar_disponible' => 'Marcar como disponible',
+        'confirmar_eliminar' => '¿Estás seguro de eliminar este perro? También se eliminarán sus favoritos y solicitudes asociadas. Esta acción no se puede deshacer.',
+        'formatos' => 'Formatos permitidos: JPG, PNG y WEBP. Máximo 5 MB.',
+        'meses' => 'meses',
+        'id' => 'ID',
     ],
+
     'en' => [
         'titulo' => 'Manage dogs',
         'descripcion' => 'View and manage registered dogs.',
@@ -61,7 +71,16 @@ $textos = [
         'exito' => 'The dog was registered successfully!',
         'error' => 'The dog could not be registered.',
         'seleccionar' => 'Select an option',
-        'regresar' => 'Back to home'
+        'regresar' => 'Back to home',
+        'acciones' => 'Actions',
+        'editar' => 'Edit',
+        'eliminar' => 'Delete',
+        'marcar_adoptado' => 'Mark as adopted',
+        'marcar_disponible' => 'Mark as available',
+        'confirmar_eliminar' => 'Are you sure you want to delete this dog? Its associated favorites and applications will also be deleted. This action cannot be undone.',
+        'formatos' => 'Allowed formats: JPG, PNG and WEBP. Maximum 5 MB.',
+        'meses' => 'months',
+        'id' => 'ID'
     ]
 ];
 
@@ -224,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $sql = "SELECT id_perro, nombre, edad, raza, tamano,
-               sexo, estado, fecha_publicacion
+               sexo, estado, imagen, fecha_publicacion
         FROM perros
         ORDER BY id_perro DESC";
 
@@ -237,6 +256,7 @@ while ($fila = $resultado->fetch_assoc()) {
 }
 ?>
 
+
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($idioma, ENT_QUOTES, 'UTF-8') ?>">
 
@@ -247,37 +267,245 @@ while ($fila = $resultado->fetch_assoc()) {
     <title><?= $texto['titulo'] ?> - PawMatch</title>
 
     <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .admin-perros {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .admin-perros h2 {
+            margin-bottom: 10px;
+        }
+
+        .admin-descripcion {
+            margin-bottom: 20px;
+        }
+
+        .admin-volver {
+            display: inline-block;
+            margin: 10px 0 25px;
+            padding: 10px 18px;
+            background-color: #e8e8e8;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .admin-volver:hover {
+            background-color: #d8d8d8;
+        }
+
+        .admin-mensaje {
+            padding: 13px 16px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .admin-error {
+            background-color: #fde8e8;
+            color: #a12626;
+        }
+
+        .admin-exito {
+            background-color: #e5f6e9;
+            color: #236b37;
+        }
+
+        .formulario-perro {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            margin: 25px 0 40px;
+        }
+
+        .formulario-perro label {
+            display: block;
+            margin: 15px 0 6px;
+            font-weight: bold;
+        }
+
+        .formulario-perro input,
+        .formulario-perro select,
+        .formulario-perro textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .formulario-perro textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .formulario-perro button {
+            margin-top: 20px;
+            padding: 12px 22px;
+            background-color: #397b68;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .formulario-perro button:hover {
+            background-color: #2c6253;
+        }
+
+        .perros-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .perro-card {
+            background-color: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.09);
+        }
+
+        .perro-foto {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .perro-contenido {
+            padding: 20px;
+        }
+
+        .perro-contenido h3 {
+            margin: 0 0 12px;
+            font-size: 22px;
+        }
+
+        .perro-dato {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .perro-dato strong {
+            color: #333;
+        }
+
+        .perro-estado {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .estado-disponible {
+            background-color: #e2f5e8;
+            color: #267341;
+        }
+
+        .estado-adoptado {
+            background-color: #fce8e8;
+            color: #a12c2c;
+        }
+
+        .perro-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .perro-acciones a,
+        .perro-acciones button {
+            display: inline-block;
+            padding: 9px 13px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton-editar {
+            background-color: #e5efff;
+            color: #24569b;
+        }
+
+        .boton-estado {
+            background-color: #fff0d9;
+            color: #895b16;
+        }
+
+        .boton-eliminar {
+            background-color: #fde5e5;
+            color: #a12626;
+        }
+
+        .perro-acciones form {
+            margin: 0;
+        }
+
+        .perro-fecha {
+            margin-top: 15px;
+            color: #888;
+            font-size: 13px;
+        }
+
+        .perros-vacio {
+            padding: 25px;
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
 </head>
 
 <body>
 
-<main class="container">
+<main class="container admin-perros">
 
     <h1>PawMatch</h1>
 
     <h2><?= $texto['titulo'] ?></h2>
 
-    <p><?= $texto['descripcion'] ?></p>
-
-    <p>
-        <a href="../index.php">
-            <?= $texto['regresar'] ?>
-        </a>
+    <p class="admin-descripcion">
+        <?= $texto['descripcion'] ?>
     </p>
 
-    <hr>
-
-    <h2><?= $texto['nuevo'] ?></h2>
+    <a class="admin-volver" href="../index.php">
+        ← <?= $texto['regresar'] ?>
+    </a>
 
     <?php if ($mensaje_error !== ''): ?>
-        <p><?= htmlspecialchars($mensaje_error, ENT_QUOTES, 'UTF-8') ?></p>
+        <p class="admin-mensaje admin-error">
+            <?= htmlspecialchars($mensaje_error, ENT_QUOTES, 'UTF-8') ?>
+        </p>
     <?php endif; ?>
 
     <?php if ($mensaje_exito !== ''): ?>
-        <p><?= htmlspecialchars($mensaje_exito, ENT_QUOTES, 'UTF-8') ?></p>
+        <p class="admin-mensaje admin-exito">
+            <?= htmlspecialchars($mensaje_exito, ENT_QUOTES, 'UTF-8') ?>
+        </p>
     <?php endif; ?>
 
-    <form method="POST" enctype="multipart/form-data">
+
+    <!-- FORMULARIO PARA REGISTRAR PERROS -->
+
+    <h2><?= $texto['nuevo'] ?></h2>
+
+    <form class="formulario-perro" method="POST" enctype="multipart/form-data">
 
         <input
             type="hidden"
@@ -286,13 +514,31 @@ while ($fila = $resultado->fetch_assoc()) {
         >
 
         <label for="nombre"><?= $texto['nombre'] ?></label>
-        <input type="text" id="nombre" name="nombre" maxlength="100" required>
+        <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            maxlength="100"
+            required
+        >
 
         <label for="edad"><?= $texto['edad'] ?></label>
-        <input type="number" id="edad" name="edad" min="0" required>
+        <input
+            type="number"
+            id="edad"
+            name="edad"
+            min="0"
+            required
+        >
 
         <label for="raza"><?= $texto['raza'] ?></label>
-        <input type="text" id="raza" name="raza" maxlength="100" required>
+        <input
+            type="text"
+            id="raza"
+            name="raza"
+            maxlength="100"
+            required
+        >
 
         <label for="tamano"><?= $texto['tamano'] ?></label>
         <select id="tamano" name="tamano" required>
@@ -321,7 +567,7 @@ while ($fila = $resultado->fetch_assoc()) {
             required
         >
 
-        <p>Formatos permitidos: JPG, PNG y WEBP. Máximo 5 MB.</p>
+        <p><?= $texto['formatos'] ?></p>
 
         <button type="submit">
             <?= $texto['registrar'] ?>
@@ -329,69 +575,83 @@ while ($fila = $resultado->fetch_assoc()) {
 
     </form>
 
-    <hr>
+
+    <!-- LISTADO DE PERROS EN TARJETAS -->
 
     <h2><?= $texto['tabla'] ?></h2>
 
     <?php if (empty($perros)): ?>
 
-        <p><?= $texto['sin_perros'] ?></p>
+        <div class="perros-vacio">
+            <?= $texto['sin_perros'] ?>
+        </div>
 
     <?php else: ?>
 
-        <table border="1" cellpadding="8">
+        <div class="perros-grid">
 
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th><?= $texto['nombre'] ?></th>
-                    <th><?= $texto['edad'] ?></th>
-                    <th><?= $texto['raza'] ?></th>
-                    <th><?= $texto['tamano'] ?></th>
-                    <th><?= $texto['sexo'] ?></th>
-                    <th><?= $texto['estado'] ?></th>
-                    <th><?= $texto['fecha'] ?></th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+            <?php foreach ($perros as $perro): ?>
 
-            <tbody>
+                <article class="perro-card">
 
-                <?php foreach ($perros as $perro): ?>
+                    <img
+                        class="perro-foto"
+                        src="../<?= htmlspecialchars($perro['imagen'], ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($perro['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
 
-                    <tr>
-                        <td><?= (int) $perro['id_perro'] ?></td>
+                    <div class="perro-contenido">
 
-                        <td>
+                        <h3>
                             <?= htmlspecialchars($perro['nombre'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
+                        </h3>
 
-                        <td><?= (int) $perro['edad'] ?></td>
+                        <p class="perro-dato">
+                            <strong><?= $texto['id'] ?>:</strong>
+                            <?= (int) $perro['id_perro'] ?>
+                        </p>
 
-                        <td>
+                        <p class="perro-dato">
+                            <strong><?= $texto['edad'] ?>:</strong>
+                            <?= (int) $perro['edad'] ?> <?= $texto['meses'] ?>
+                        </p>
+
+                        <p class="perro-dato">
+                            <strong><?= $texto['raza'] ?>:</strong>
                             <?= htmlspecialchars($perro['raza'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
+                        </p>
 
-                        <td>
-                            <?= $texto[$perro['tamano']] ?? htmlspecialchars($perro['tamano']) ?>
-                        </td>
+                        <p class="perro-dato">
+                            <strong><?= $texto['tamano'] ?>:</strong>
+                            <?= $texto[$perro['tamano']] ?? htmlspecialchars($perro['tamano'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
 
-                        <td>
-                            <?= $texto[$perro['sexo']] ?? htmlspecialchars($perro['sexo']) ?>
-                        </td>
+                        <p class="perro-dato">
+                            <strong><?= $texto['sexo'] ?>:</strong>
+                            <?= $texto[$perro['sexo']] ?? htmlspecialchars($perro['sexo'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
 
-                        <td>
-                            <?= $texto[$perro['estado']] ?? htmlspecialchars($perro['estado']) ?>
-                        </td>
+                        <span class="perro-estado <?= $perro['estado'] === 'disponible' ? 'estado-disponible' : 'estado-adoptado' ?>">
+                            <?= $texto[$perro['estado']] ?? htmlspecialchars($perro['estado'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
 
-                        <td>
+                        <p class="perro-fecha">
+                            <strong><?= $texto['fecha'] ?>:</strong>
                             <?= htmlspecialchars($perro['fecha_publicacion'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
+                        </p>
 
-                        <td>
-                            <a href="editar_perro.php?id=<?= (int) $perro['id_perro'] ?>">
-                                Editar
+
+                        <!-- ACCIONES -->
+
+                        <div class="perro-acciones">
+
+                            <a
+                                class="boton-editar"
+                                href="editar_perro.php?id=<?= (int) $perro['id_perro'] ?>"
+                            >
+                                <?= $texto['editar'] ?>
                             </a>
+
 
                             <form method="POST" action="cambiar_estado_perro.php">
 
@@ -413,10 +673,10 @@ while ($fila = $resultado->fetch_assoc()) {
                                     value="<?= $perro['estado'] === 'disponible' ? 'adoptado' : 'disponible' ?>"
                                 >
 
-                                <button type="submit">
+                                <button class="boton-estado" type="submit">
                                     <?= $perro['estado'] === 'disponible'
-                                        ? 'Marcar como adoptado'
-                                        : 'Marcar como disponible' ?>
+                                        ? $texto['marcar_adoptado']
+                                        : $texto['marcar_disponible'] ?>
                                 </button>
 
                             </form>
@@ -425,7 +685,7 @@ while ($fila = $resultado->fetch_assoc()) {
                             <form
                                 method="POST"
                                 action="eliminar_perro.php"
-                                onsubmit="return confirm('¿Estás seguro de eliminar este perro? También se eliminarán sus favoritos y solicitudes asociadas. Esta acción no se puede deshacer.');"
+                                onsubmit="return confirm(<?= htmlspecialchars(json_encode($texto['confirmar_eliminar']), ENT_QUOTES, 'UTF-8') ?>);"
                             >
 
                                 <input
@@ -440,21 +700,21 @@ while ($fila = $resultado->fetch_assoc()) {
                                     value="<?= (int) $perro['id_perro'] ?>"
                                 >
 
-                                <button type="submit">
-                                    Eliminar
+                                <button class="boton-eliminar" type="submit">
+                                    <?= $texto['eliminar'] ?>
                                 </button>
 
                             </form>
 
-                        </td>
-                                                
-                    </tr>
+                        </div>
 
-                <?php endforeach; ?>
+                    </div>
 
-            </tbody>
+                </article>
 
-        </table>
+            <?php endforeach; ?>
+
+        </div>
 
     <?php endif; ?>
 

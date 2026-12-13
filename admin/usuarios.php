@@ -152,29 +152,239 @@ while ($fila = $resultado->fetch_assoc()) {
 }
 ?>
 
+
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars($idioma) ?>">
+<html lang="<?= htmlspecialchars($idioma, ENT_QUOTES, 'UTF-8') ?>">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <title><?= traducir('administrar_usuarios') ?> - PawMatch</title>
 
-    <title>
-        <?= traducir('administrar_usuarios') ?> - PawMatch
-    </title>
+    <link rel="stylesheet" href="../css/estilos.css">
 
+    <style>
+        .admin-usuarios {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .usuarios-descripcion {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .usuarios-volver {
+            display: inline-block;
+            margin: 10px 0 25px;
+            padding: 10px 18px;
+            background: #e8e8e8;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .usuarios-volver:hover {
+            background: #d8d8d8;
+        }
+
+        .selector-idioma {
+            margin: 15px 0;
+        }
+
+        .selector-idioma a {
+            color: #397b68;
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .selector-idioma a:hover {
+            text-decoration: underline;
+        }
+
+        .mensaje-admin {
+            padding: 13px 16px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .mensaje-error {
+            background: #fde8e8;
+            color: #a12626;
+        }
+
+        .mensaje-exito {
+            background: #e5f6e9;
+            color: #236b37;
+        }
+
+        .resumen-usuarios {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin: 25px 0 40px;
+        }
+
+        .resumen-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .resumen-card p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .resumen-numero {
+            font-size: 32px;
+            font-weight: bold;
+            color: #397b68;
+            margin: 0;
+        }
+
+        .resumen-admin .resumen-numero {
+            color: #8061a5;
+        }
+
+        .resumen-normal .resumen-numero {
+            color: #397b68;
+        }
+
+        .usuarios-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .usuario-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.09);
+        }
+
+        .usuario-card h3 {
+            font-size: 21px;
+            margin: 0 0 6px;
+            color: #333;
+        }
+
+        .usuario-id {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 17px;
+        }
+
+        .usuario-dato {
+            margin: 11px 0;
+            color: #666;
+            overflow-wrap: anywhere;
+        }
+
+        .usuario-dato strong {
+            color: #333;
+        }
+
+        .usuario-rol {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .rol-normal {
+            background: #e2f5e8;
+            color: #267341;
+        }
+
+        .rol-administrador {
+            background: #eee6f8;
+            color: #704a9a;
+        }
+
+        .usuario-fecha {
+            font-size: 13px;
+            color: #888;
+            margin-top: 17px;
+        }
+
+        .usuario-acciones {
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+            padding-top: 17px;
+        }
+
+        .boton-eliminar-usuario {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #fde5e5;
+            color: #a12626;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton-eliminar-usuario:hover {
+            background: #f8cccc;
+        }
+
+        .cuenta-protegida {
+            display: inline-block;
+            padding: 9px 13px;
+            border-radius: 7px;
+            background: #f0edf4;
+            color: #755b91;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .usuarios-vacio {
+            padding: 25px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+        }
+
+        .cerrar-sesion {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .cerrar-sesion button {
+            padding: 11px 20px;
+            background: #555;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cerrar-sesion button:hover {
+            background: #333;
+        }
+    </style>
 </head>
 
 <body>
 
+<main class="container admin-usuarios">
+
     <h1>PawMatch</h1>
 
-    <!-- Selector de idiomas -->
-
-    <p>
+    <div class="selector-idioma">
         <?= traducir('idioma') ?>:
 
         <a href="../cambiar_idioma.php?idioma=es&amp;pagina=admin/usuarios.php">
@@ -186,148 +396,166 @@ while ($fila = $resultado->fetch_assoc()) {
         <a href="../cambiar_idioma.php?idioma=en&amp;pagina=admin/usuarios.php">
             English
         </a>
-    </p>
-
-    <hr>
+    </div>
 
     <h2><?= traducir('administrar_usuarios') ?></h2>
 
-    <p><?= traducir('descripcion_admin') ?></p>
+    <p class="usuarios-descripcion">
+        <?= traducir('descripcion_admin') ?>
+    </p>
 
-    <a href="../index.php">
-        <?= traducir('regresar_inicio') ?>
+    <a class="usuarios-volver" href="../index.php">
+        ← <?= traducir('regresar_inicio') ?>
     </a>
 
-    <hr>
+
+    <!-- MENSAJES -->
 
     <?php if ($error !== ""): ?>
 
-        <p style="color: red;">
-            <?= $error ?>
-        </p>
+        <div class="mensaje-admin mensaje-error">
+            <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+        </div>
 
     <?php endif; ?>
 
     <?php if ($exito !== ""): ?>
 
-        <p style="color: green;">
-            <?= $exito ?>
-        </p>
+        <div class="mensaje-admin mensaje-exito">
+            <?= htmlspecialchars($exito, ENT_QUOTES, 'UTF-8') ?>
+        </div>
 
     <?php endif; ?>
 
-    <!-- Resumen de usuarios -->
 
-    <h3><?= traducir('resumen_usuarios') ?></h3>
+    <!-- RESUMEN -->
 
-    <p>
-        <?= traducir('total_cuentas') ?>:
-        <?= $total_usuarios ?>
-    </p>
+    <h2><?= traducir('resumen_usuarios') ?></h2>
 
-    <p>
-        <?= traducir('usuarios_normales') ?>:
-        <?= $total_normales ?>
-    </p>
+    <div class="resumen-usuarios">
 
-    <p>
-        <?= traducir('administradores') ?>:
-        <?= $total_admin ?>
-    </p>
+        <div class="resumen-card">
+            <p><?= traducir('total_cuentas') ?></p>
+            <div class="resumen-numero">
+                <?= $total_usuarios ?>
+            </div>
+        </div>
 
-    <hr>
+        <div class="resumen-card resumen-normal">
+            <p><?= traducir('usuarios_normales') ?></p>
+            <div class="resumen-numero">
+                <?= $total_normales ?>
+            </div>
+        </div>
 
-    <h3><?= traducir('usuarios_registrados') ?></h3>
+        <div class="resumen-card resumen-admin">
+            <p><?= traducir('administradores') ?></p>
+            <div class="resumen-numero">
+                <?= $total_admin ?>
+            </div>
+        </div>
 
-    <!-- Tabla de usuarios -->
+    </div>
 
-    <table border="1" cellpadding="8">
 
-        <thead>
+    <!-- USUARIOS REGISTRADOS -->
 
-            <tr>
+    <h2><?= traducir('usuarios_registrados') ?></h2>
 
-                <th>ID</th>
+    <?php if (empty($usuarios)): ?>
 
-                <th><?= traducir('nombre') ?></th>
+        <div class="usuarios-vacio">
+            <?= traducir('sin_usuarios') ?>
+        </div>
 
-                <th><?= traducir('usuario') ?></th>
+    <?php else: ?>
 
-                <th><?= traducir('correo') ?></th>
-
-                <th><?= traducir('telefono') ?></th>
-
-                <th><?= traducir('rol') ?></th>
-
-                <th><?= traducir('fecha_registro') ?></th>
-
-                <th><?= traducir('acciones') ?></th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
+        <div class="usuarios-grid">
 
             <?php foreach ($usuarios as $fila): ?>
 
-                <tr>
+                <article class="usuario-card">
 
-                    <td>
-                        <?= (int) $fila['id_usuario'] ?>
-                    </td>
+                    <h3>
+                        <?= htmlspecialchars($fila['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                    </h3>
 
-                    <td>
-                        <?= htmlspecialchars($fila['nombre']) ?>
-                    </td>
+                    <p class="usuario-id">
+                        ID: <?= (int) $fila['id_usuario'] ?>
+                    </p>
 
-                    <td>
-                        <?= htmlspecialchars($fila['usuario']) ?>
-                    </td>
+                    <p class="usuario-dato">
+                        <strong><?= traducir('usuario') ?>:</strong>
+                        <?= htmlspecialchars($fila['usuario'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
 
-                    <td>
-                        <?= htmlspecialchars($fila['correo']) ?>
-                    </td>
+                    <p class="usuario-dato">
+                        <strong><?= traducir('correo') ?>:</strong>
+                        <?= htmlspecialchars($fila['correo'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
 
-                    <td>
+                    <p class="usuario-dato">
+                        <strong><?= traducir('telefono') ?>:</strong>
+
                         <?= !empty($fila['telefono'])
-                            ? htmlspecialchars($fila['telefono'])
+                            ? htmlspecialchars($fila['telefono'], ENT_QUOTES, 'UTF-8')
                             : traducir('sin_telefono') ?>
-                    </td>
+                    </p>
 
-                    <td>
-                        <?= traducir(
-                            $fila['rol'] === 'admin'
-                            ? 'rol_admin'
-                            : 'rol_usuario'
-                        ) ?>
-                    </td>
+                    <?php if ($fila['rol'] === 'admin'): ?>
 
-                    <td>
-                        <?= htmlspecialchars($fila['fecha_registro']) ?>
-                    </td>
+                        <span class="usuario-rol rol-administrador">
+                            <?= traducir('rol_admin') ?>
+                        </span>
 
-                    <td>
+                    <?php else: ?>
+
+                        <span class="usuario-rol rol-normal">
+                            <?= traducir('rol_usuario') ?>
+                        </span>
+
+                    <?php endif; ?>
+
+                    <p class="usuario-fecha">
+                        <strong><?= traducir('fecha_registro') ?>:</strong>
+                        <?= htmlspecialchars($fila['fecha_registro'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+
+                    <!-- ACCIONES -->
+
+                    <div class="usuario-acciones">
 
                         <?php if ($fila['rol'] === 'admin'): ?>
 
-                            <?= traducir('cuenta_protegida') ?>
+                            <span class="cuenta-protegida">
+                                <?= traducir('cuenta_protegida') ?>
+                            </span>
 
                         <?php else: ?>
 
-                            <form method="POST"
-                                  class="form-eliminar"
-                                  data-confirmacion="<?= traducir('confirmar_eliminar') ?>">
+                            <form
+                                method="POST"
+                                class="form-eliminar"
+                                data-confirmacion="<?= htmlspecialchars(traducir('confirmar_eliminar'), ENT_QUOTES, 'UTF-8') ?>"
+                            >
 
-                                <input type="hidden"
-                                       name="csrf_token"
-                                       value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
 
-                                <input type="hidden"
-                                       name="id_usuario"
-                                       value="<?= (int) $fila['id_usuario'] ?>">
+                                <input
+                                    type="hidden"
+                                    name="id_usuario"
+                                    value="<?= (int) $fila['id_usuario'] ?>"
+                                >
 
-                                <button type="submit">
+                                <button
+                                    type="submit"
+                                    class="boton-eliminar-usuario"
+                                >
                                     <?= traducir('eliminar') ?>
                                 </button>
 
@@ -335,63 +563,66 @@ while ($fila = $resultado->fetch_assoc()) {
 
                         <?php endif; ?>
 
-                    </td>
+                    </div>
 
-                </tr>
+                </article>
 
             <?php endforeach; ?>
 
-        </tbody>
+        </div>
 
-    </table>
+    <?php endif; ?>
 
-    <br>
 
-    <!-- Cerrar sesion -->
+    <!-- CERRAR SESIÓN -->
 
-    <form action="../auth/logout.php" method="POST">
+    <div class="cerrar-sesion">
 
-        <input type="hidden"
-               name="csrf_token"
-               value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+        <form action="../auth/logout.php" method="POST">
 
-        <button type="submit">
-            <?= traducir('cerrar_sesion') ?>
-        </button>
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
 
-    </form>
+            <button type="submit">
+                <?= traducir('cerrar_sesion') ?>
+            </button>
 
-    <script>
+        </form>
 
-        // Confirmar antes de eliminar un usuario
-        document.querySelectorAll(".form-eliminar")
-            .forEach(function (formulario) {
+    </div>
 
-                formulario.addEventListener("submit", function (event) {
+</main>
 
-                    if (!confirm(formulario.dataset.confirmacion)) {
 
-                        event.preventDefault();
+<script>
 
-                    }
+    // Confirmar antes de eliminar un usuario
+    document.querySelectorAll(".form-eliminar")
+        .forEach(function (formulario) {
 
-                });
+            formulario.addEventListener("submit", function (event) {
+
+                if (!confirm(formulario.dataset.confirmacion)) {
+                    event.preventDefault();
+                }
 
             });
 
-        // Evitar mostrar paginas privadas despues de cerrar sesion
-        window.addEventListener("pageshow", function (event) {
-
-            if (event.persisted) {
-
-                window.location.reload();
-
-            }
-
         });
 
-    </script>
+    // Evitar mostrar páginas privadas después de cerrar sesión
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+            window.location.reload();
+        }
+
+    });
+
+</script>
 
 </body>
-
 </html>
