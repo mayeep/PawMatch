@@ -101,11 +101,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           content="width=device-width, initial-scale=1.0">
 
     <title><?= traducir('iniciar_sesion') ?> - PawMatch</title>
-
+    <link rel="stylesheet" href="../css/estilos.css">
 </head>
 
 <body>
-
+<main class="auth-container">
+    <section class="auth-card">
     <h1>PawMatch</h1>
 
     <!-- Selector de idiomas -->
@@ -138,7 +139,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <?php endif; ?>
 
-    <form method="POST">
+    <form method="POST" class="auth-form">
 
         <input type="hidden"
                name="csrf_token"
@@ -187,7 +188,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         });
     </script>
-
+    </section>
+</main>
 </body>
 
 </html>

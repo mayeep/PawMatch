@@ -15,13 +15,14 @@ require_once __DIR__ . "/includes/idioma.php";
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-
+    <link rel="stylesheet" href="css/estilos.css">
     <title><?= traducir('inicio') ?> - PawMatch</title>
 
 </head>
 
 <body>
-
+<main class="container inicio-container">
+    <section class="inicio-bienvenida">
     <h1>PawMatch</h1>
 
     <!-- Selector de idiomas -->
@@ -51,10 +52,14 @@ require_once __DIR__ . "/includes/idioma.php";
 
     <a href="perfil/mi_perfil.php">
         <?= traducir('perfil') ?>
+        <a href="perros/index.php" class="btn-principal">
+    <?= $idioma === 'en' ? 'Explore dogs' : ' Explorar perros' ?>
     </a>
-
+    </a>
+</section>
     <br><br>
 
+<section class="inicio-informacion">
     <h3><?= traducir('informacion_sesion') ?></h3>
 
     <p>
@@ -86,7 +91,7 @@ require_once __DIR__ . "/includes/idioma.php";
         <br><br>
 
     <?php endif; ?>
-
+    </section>
     <form action="auth/logout.php" method="POST">
 
         <input type="hidden"
@@ -106,7 +111,7 @@ require_once __DIR__ . "/includes/idioma.php";
             }
         });
     </script>
-
+</main>
 </body>
 
 </html>

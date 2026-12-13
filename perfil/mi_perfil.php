@@ -288,17 +288,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </a>
     </p>
 
-    <hr>
+<hr>
 
     <h2><?= traducir('perfil') ?></h2>
 
     <p><?= traducir('descripcion_perfil') ?></p>
 
-    <a href="../index.php">
-        <?= traducir('regresar_inicio') ?>
-    </a>
+        <a href="../index.php">
+            <?= traducir('regresar_inicio') ?>
+        </a>
 
-    <hr>
+         <p>
+            <a href="../favoritos/">
+                <?= $idioma === 'en' ? 'My favorites' : 'Mis favoritos' ?>
+            </a>
+        </p>
+
+        <p>
+            <a href="../solicitudes/">
+                <?= $idioma === 'en' ? 'My adoption requests' : 'Mis solicitudes de adopción' ?>
+            </a>
+        </p>
+
+<hr>
 
     <?php if ($error !== ""): ?>
 
