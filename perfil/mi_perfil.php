@@ -254,27 +254,242 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
+
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars($idioma) ?>">
+<html lang="<?= htmlspecialchars($idioma, ENT_QUOTES, 'UTF-8') ?>">
 
 <head>
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title><?= traducir('perfil') ?> - PawMatch</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .perfil-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .perfil-descripcion {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .perfil-idioma {
+            margin: 15px 0;
+        }
+
+        .perfil-idioma a {
+            color: #397b68;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .perfil-idioma a:hover {
+            text-decoration: underline;
+        }
+
+        .perfil-volver {
+            display: inline-block;
+            margin: 10px 0 20px;
+            padding: 10px 18px;
+            background: #e8e8e8;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .perfil-volver:hover {
+            background: #d8d8d8;
+        }
+
+        .perfil-navegacion {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0 30px;
+            flex-wrap: wrap;
+        }
+
+        .perfil-navegacion a {
+            display: inline-block;
+            padding: 11px 17px;
+            background: #e6f1ec;
+            color: #397b68;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .perfil-navegacion a:hover {
+            background: #d2e7dc;
+        }
+
+        .perfil-resumen {
+            background: #fff;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            margin: 20px 0 30px;
+        }
+
+        .perfil-resumen h3 {
+            margin-top: 0;
+        }
+
+        .perfil-rol {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .perfil-rol-usuario {
+            background: #e2f5e8;
+            color: #267341;
+        }
+
+        .perfil-rol-admin {
+            background: #eee6f8;
+            color: #704a9a;
+        }
+
+        .perfil-mensaje {
+            padding: 13px 16px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .perfil-error {
+            background: #fde8e8;
+            color: #a12626;
+        }
+
+        .perfil-exito {
+            background: #e5f6e9;
+            color: #236b37;
+        }
+
+        .perfil-formularios {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            align-items: start;
+            margin-top: 20px;
+        }
+
+        .perfil-card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .perfil-card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .perfil-card label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .perfil-card input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .perfil-card input:focus {
+            outline: none;
+            border-color: #397b68;
+            box-shadow: 0 0 0 2px rgba(57, 123, 104, 0.12);
+        }
+
+        .perfil-card input:disabled,
+        .perfil-card input:read-only {
+            background: #f1f1f1;
+            color: #777;
+        }
+
+        .perfil-card button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #397b68;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .perfil-card button:hover {
+            background: #2c6253;
+        }
+
+        .perfil-password button {
+            background: #8061a5;
+        }
+
+        .perfil-password button:hover {
+            background: #684b8b;
+        }
+
+        .perfil-ayuda {
+            color: #888;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .perfil-cerrar {
+            margin-top: 35px;
+            padding-top: 22px;
+            border-top: 1px solid #ddd;
+        }
+
+        .perfil-cerrar button {
+            padding: 11px 20px;
+            background: #555;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .perfil-cerrar button:hover {
+            background: #333;
+        }
+
+    </style>
 
 </head>
 
 <body>
 
+<main class="container perfil-container">
+
     <h1>PawMatch</h1>
 
-    <!-- Selector de idiomas -->
+    <!-- IDIOMA -->
 
-    <p>
+    <div class="perfil-idioma">
+
         <?= traducir('idioma') ?>:
 
         <a href="../cambiar_idioma.php?idioma=es&amp;pagina=perfil/mi_perfil.php">
@@ -286,210 +501,310 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <a href="../cambiar_idioma.php?idioma=en&amp;pagina=perfil/mi_perfil.php">
             English
         </a>
-    </p>
 
-<hr>
+    </div>
+
+
+    <!-- ENCABEZADO -->
 
     <h2><?= traducir('perfil') ?></h2>
 
-    <p><?= traducir('descripcion_perfil') ?></p>
+    <p class="perfil-descripcion">
+        <?= traducir('descripcion_perfil') ?>
+    </p>
 
-        <a href="../index.php">
-            <?= traducir('regresar_inicio') ?>
+    <a class="perfil-volver" href="../index.php">
+        ← <?= traducir('regresar_inicio') ?>
+    </a>
+
+
+    <!-- ACCESOS -->
+
+    <nav class="perfil-navegacion">
+
+        <a href="../favoritos/">
+            <?= $idioma === 'en' ? 'My favorites' : 'Mis favoritos' ?>
         </a>
 
-         <p>
-            <a href="../favoritos/">
-                <?= $idioma === 'en' ? 'My favorites' : 'Mis favoritos' ?>
-            </a>
-        </p>
+        <a href="../solicitudes/">
+            <?= $idioma === 'en' ? 'My adoption requests' : 'Mis solicitudes de adopción' ?>
+        </a>
 
-        <p>
-            <a href="../solicitudes/">
-                <?= $idioma === 'en' ? 'My adoption requests' : 'Mis solicitudes de adopción' ?>
-            </a>
-        </p>
+    </nav>
 
-<hr>
+
+    <!-- MENSAJES -->
 
     <?php if ($error !== ""): ?>
 
-        <p style="color: red;">
-            <?= $error ?>
-        </p>
+        <div class="perfil-mensaje perfil-error">
+            <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+        </div>
 
     <?php endif; ?>
 
     <?php if ($exito !== ""): ?>
 
-        <p style="color: green;">
-            <?= $exito ?>
-        </p>
+        <div class="perfil-mensaje perfil-exito">
+            <?= htmlspecialchars($exito, ENT_QUOTES, 'UTF-8') ?>
+        </div>
 
     <?php endif; ?>
 
-    <h3><?= traducir('informacion_personal') ?></h3>
 
-    <form method="POST">
+    <!-- RESUMEN DEL PERFIL -->
 
-        <input type="hidden"
-               name="accion"
-               value="actualizar_datos">
+    <section class="perfil-resumen">
 
-        <input type="hidden"
-               name="csrf_token"
-               value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+        <h3>
+            <?= htmlspecialchars($usuario['nombre'], ENT_QUOTES, 'UTF-8') ?>
+        </h3>
 
-        <label><?= traducir('id_usuario') ?>:</label>
-        <br>
+        <p>
+            @<?= htmlspecialchars($usuario['usuario'], ENT_QUOTES, 'UTF-8') ?>
+        </p>
 
-        <input type="text"
-               value="<?= (int) $usuario['id_usuario'] ?>"
-               disabled>
+        <span class="perfil-rol <?= $usuario['rol'] === 'admin' ? 'perfil-rol-admin' : 'perfil-rol-usuario' ?>">
 
-        <br><br>
+            <?= traducir(
+                $usuario['rol'] === 'admin'
+                ? 'rol_admin'
+                : 'rol_usuario'
+            ) ?>
 
-        <label><?= traducir('nombre') ?>:</label>
-        <br>
+        </span>
 
-        <input type="text"
-               name="nombre"
-               maxlength="100"
-               value="<?= htmlspecialchars($usuario['nombre']) ?>"
-               required>
+    </section>
 
-        <br><br>
 
-        <label><?= traducir('usuario') ?>:</label>
-        <br>
+    <!-- FORMULARIOS -->
 
-        <input type="text"
-               name="usuario"
-               maxlength="50"
-               value="<?= htmlspecialchars($usuario['usuario']) ?>"
-               <?= $usuario['rol'] === "admin" ? "readonly" : "" ?>
-               required>
+    <div class="perfil-formularios">
 
-        <br><br>
 
-        <label><?= traducir('correo') ?>:</label>
-        <br>
+        <!-- INFORMACIÓN PERSONAL -->
 
-        <input type="email"
-               name="correo"
-               maxlength="150"
-               value="<?= htmlspecialchars($usuario['correo']) ?>"
-               required>
+        <section class="perfil-card">
 
-        <br><br>
+            <h3><?= traducir('informacion_personal') ?></h3>
 
-        <label><?= traducir('telefono') ?>:</label>
-        <br>
+            <form method="POST">
 
-        <input type="tel"
-               name="telefono"
-               maxlength="20"
-               value="<?= htmlspecialchars($usuario['telefono'] ?? "") ?>">
+                <input
+                    type="hidden"
+                    name="accion"
+                    value="actualizar_datos"
+                >
 
-        <br><br>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                >
 
-        <label><?= traducir('rol') ?>:</label>
-        <br>
+                <label>
+                    <?= traducir('id_usuario') ?>
+                </label>
 
-        <input type="text"
-               value="<?= traducir(
-                   $usuario['rol'] === 'admin'
-                   ? 'rol_admin'
-                   : 'rol_usuario'
-               ) ?>"
-               disabled>
+                <input
+                    type="text"
+                    value="<?= (int) $usuario['id_usuario'] ?>"
+                    disabled
+                >
 
-        <br><br>
 
-        <button type="submit">
-            <?= traducir('guardar_cambios') ?>
-        </button>
+                <label>
+                    <?= traducir('nombre') ?>
+                </label>
 
-    </form>
+                <input
+                    type="text"
+                    name="nombre"
+                    maxlength="100"
+                    value="<?= htmlspecialchars($usuario['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
 
-    <?php if ($usuario['rol'] !== "admin"): ?>
 
-        <hr>
+                <label>
+                    <?= traducir('usuario') ?>
+                </label>
 
-        <h3><?= traducir('cambiar_password') ?></h3>
+                <input
+                    type="text"
+                    name="usuario"
+                    maxlength="50"
+                    value="<?= htmlspecialchars($usuario['usuario'], ENT_QUOTES, 'UTF-8') ?>"
+                    <?= $usuario['rol'] === "admin" ? "readonly" : "" ?>
+                    required
+                >
 
-        <form method="POST">
 
-            <input type="hidden"
-                   name="accion"
-                   value="cambiar_password">
+                <label>
+                    <?= traducir('correo') ?>
+                </label>
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                <input
+                    type="email"
+                    name="correo"
+                    maxlength="150"
+                    value="<?= htmlspecialchars($usuario['correo'], ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
 
-            <label><?= traducir('password_actual') ?>:</label>
-            <br>
 
-            <input type="password"
-                   name="password_actual"
-                   autocomplete="current-password"
-                   required>
+                <label>
+                    <?= traducir('telefono') ?>
+                </label>
 
-            <br><br>
+                <input
+                    type="tel"
+                    name="telefono"
+                    maxlength="20"
+                    value="<?= htmlspecialchars($usuario['telefono'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                >
 
-            <label><?= traducir('password_nueva') ?>:</label>
-            <br>
 
-            <input type="password"
-                   name="password_nueva"
-                   minlength="8"
-                   autocomplete="new-password"
-                   required>
+                <label>
+                    <?= traducir('rol') ?>
+                </label>
 
-            <br><br>
+                <input
+                    type="text"
+                    value="<?= htmlspecialchars(traducir(
+                        $usuario['rol'] === 'admin'
+                        ? 'rol_admin'
+                        : 'rol_usuario'
+                    ), ENT_QUOTES, 'UTF-8') ?>"
+                    disabled
+                >
 
-            <label><?= traducir('confirmar_nueva') ?>:</label>
-            <br>
 
-            <input type="password"
-                   name="confirmar_password"
-                   minlength="8"
-                   autocomplete="new-password"
-                   required>
+                <button type="submit">
+                    <?= traducir('guardar_cambios') ?>
+                </button>
 
-            <br><br>
+            </form>
+
+        </section>
+
+
+        <!-- CAMBIAR CONTRASEÑA -->
+
+        <?php if ($usuario['rol'] !== "admin"): ?>
+
+            <section class="perfil-card perfil-password">
+
+                <h3><?= traducir('cambiar_password') ?></h3>
+
+                <form method="POST">
+
+                    <input
+                        type="hidden"
+                        name="accion"
+                        value="cambiar_password"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+
+                    <label>
+                        <?= traducir('password_actual') ?>
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password_actual"
+                        autocomplete="current-password"
+                        required
+                    >
+
+
+                    <label>
+                        <?= traducir('password_nueva') ?>
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password_nueva"
+                        minlength="8"
+                        maxlength="72"
+                        autocomplete="new-password"
+                        required
+                    >
+
+
+                    <label>
+                        <?= traducir('confirmar_nueva') ?>
+                    </label>
+
+                    <input
+                        type="password"
+                        name="confirmar_password"
+                        minlength="8"
+                        maxlength="72"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <p class="perfil-ayuda">
+                        <?= $idioma === 'en'
+                            ? 'The new password must contain at least 8 characters.'
+                            : 'La nueva contraseña debe tener al menos 8 caracteres.' ?>
+                    </p>
+
+
+                    <button type="submit">
+                        <?= traducir('actualizar_password') ?>
+                    </button>
+
+                </form>
+
+            </section>
+
+        <?php endif; ?>
+
+    </div>
+
+
+    <!-- CERRAR SESIÓN -->
+
+    <div class="perfil-cerrar">
+
+        <form action="../auth/logout.php" method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
 
             <button type="submit">
-                <?= traducir('actualizar_password') ?>
+                <?= traducir('cerrar_sesion') ?>
             </button>
 
         </form>
 
-    <?php endif; ?>
+    </div>
 
-    <hr>
+</main>
 
-    <form action="../auth/logout.php" method="POST">
 
-        <input type="hidden"
-               name="csrf_token"
-               value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+<script>
 
-        <button type="submit">
-            <?= traducir('cerrar_sesion') ?>
-        </button>
+    window.addEventListener("pageshow", function (event) {
 
-    </form>
+        if (event.persisted) {
+            window.location.reload();
+        }
 
-    <script>
-        window.addEventListener("pageshow", function (event) {
-            if (event.persisted) {
-                window.location.reload();
-            }
-        });
-    </script>
+    });
+
+</script>
 
 </body>
-
 </html>
