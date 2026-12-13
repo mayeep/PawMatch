@@ -70,6 +70,22 @@ $texto = $textos[$idioma];
 $mensaje_error = '';
 $mensaje_exito = '';
 
+
+    // Recuperar mensaje de la eliminación.
+    if (isset($_SESSION['mensaje_eliminacion'])) {
+
+        $mensaje = $_SESSION['mensaje_eliminacion'];
+
+        if ($mensaje['tipo'] === 'exito') {
+            $mensaje_exito = $mensaje['texto'];
+        } else {
+            $mensaje_error = $mensaje['texto'];
+        }
+
+        unset($_SESSION['mensaje_eliminacion']);
+    }
+
+
 if (empty($_SESSION['csrf_admin_perros'])) {
     $_SESSION['csrf_admin_perros'] = bin2hex(random_bytes(32));
 }
@@ -404,6 +420,32 @@ while ($fila = $resultado->fetch_assoc()) {
                                 </button>
 
                             </form>
+
+
+                            <form
+                                method="POST"
+                                action="eliminar_perro.php"
+                                onsubmit="return confirm('¿Estás seguro de eliminar este perro? También se eliminarán sus favoritos y solicitudes asociadas. Esta acción no se puede deshacer.');"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars($_SESSION['csrf_admin_perros'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="id_perro"
+                                    value="<?= (int) $perro['id_perro'] ?>"
+                                >
+
+                                <button type="submit">
+                                    Eliminar
+                                </button>
+
+                            </form>
+
                         </td>
                                                 
                     </tr>

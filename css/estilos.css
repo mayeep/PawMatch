@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
 
 /* =========================================
    PAWMATCH - ESTILOS GLOBALES
@@ -15,8 +16,8 @@
     --fondo: #FAF8FC;
     --blanco: #FFFFFF;
 
-    --texto-principal: #34303A;
-    --texto-secundario: #77717E;
+    --texto-principal: #2A2630;
+    --texto-secundario: #403B47;
 
     --borde: #E8E1ED;
 
@@ -38,7 +39,7 @@ html {
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Lora', Georgia, serif;
     background-color: var(--fondo);
     color: var(--texto-principal);
     font-size: 16px;
@@ -47,6 +48,7 @@ body {
 
 /* 3. Títulos */
 h1, h2, h3, h4, h5, h6 {
+    font-family: 'Lilita One', cursive;
     color: var(--texto-principal);
     line-height: 1.3;
     margin-bottom: 12px;
@@ -75,6 +77,29 @@ a:hover {
     color: var(--morado-oscuro);
 }
 
+/* Enlaces del menú principal con apariencia de botones */
+nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    margin: 3px;
+    border: 1px solid var(--lavanda);
+    border-radius: 9px;
+    background: var(--lavanda-claro);
+    color: var(--morado-oscuro);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transicion);
+}
+
+nav a:hover {
+    background: var(--morado-principal);
+    border-color: var(--morado-principal);
+    color: var(--blanco);
+    transform: translateY(-1px);
+}
+
 /* 5. Botones */
 button,
 .btn {
@@ -84,6 +109,7 @@ button,
     border-radius: 9px;
     background-color: var(--morado-principal);
     color: var(--blanco);
+    font-family: inherit;
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -225,12 +251,6 @@ hr {
     font-weight: 500;
 }
 
-@media (max-width: 480px) {
-    .auth-card {
-        padding: 25px 20px;
-    }
-}
-
 /* =========================================
    PAWMATCH - REGISTRO
    ========================================= */
@@ -295,11 +315,6 @@ hr {
     margin-bottom: 15px;
 }
 
-.inicio-bienvenida a {
-    display: inline-block;
-    margin-top: 15px;
-}
-
 .inicio-informacion {
     background: var(--blanco);
     border: 1px solid var(--borde);
@@ -330,14 +345,6 @@ hr {
     background-color: #713F4B;
 }
 
-@media (max-width: 600px) {
-    .inicio-bienvenida,
-    .inicio-informacion {
-        padding: 22px;
-    }
-}
-
-
 /* =========================================
    PAWMATCH - CATALOGO DE PERROS
    ========================================= */
@@ -352,11 +359,6 @@ hr {
 .catalogo-header {
     text-align: center;
     margin-bottom: 35px;
-}
-
-.catalogo-volver {
-    display: inline-block;
-    margin-bottom: 25px;
 }
 
 .catalogo-header h1 {
@@ -538,40 +540,10 @@ hr {
     color: var(--texto-secundario);
 }
 
-@media (max-width: 900px) {
-    .catalogo-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .catalogo-container {
-        width: 94%;
-    }
-
-    .catalogo-header h1 {
-        font-size: 1.7rem;
-    }
-
-    .catalogo-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .catalogo-filtros form {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .catalogo-filtros form > div {
-        width: 100%;
-    }
-}
-
 .btn-principal {
     display: inline-block;
     margin: 10px 8px;
 }
-
 
 /* =========================================
    PAWMATCH - DETALLES DEL PERRO
@@ -582,11 +554,6 @@ hr {
     max-width: 1100px;
     margin: 0 auto;
     padding: 35px 0 55px;
-}
-
-.detalle-volver {
-    display: inline-block;
-    margin-bottom: 25px;
 }
 
 .detalle-card {
@@ -706,22 +673,6 @@ hr {
     margin-bottom: 20px;
 }
 
-@media (max-width: 750px) {
-    .detalle-card {
-        grid-template-columns: 1fr;
-    }
-
-    .detalle-imagen,
-    .detalle-imagen img {
-        min-height: 300px;
-        max-height: 350px;
-    }
-
-    .detalle-contenido {
-        padding: 25px;
-    }
-}
-
 .perro-ver-detalles {
     display: inline-block;
     margin-top: 15px;
@@ -738,7 +689,6 @@ hr {
     color: var(--blanco);
 }
 
-
 /* =========================================
    PAWMATCH - SOLICITUDES DE ADOPCION
    ========================================= */
@@ -748,11 +698,6 @@ hr {
     max-width: 750px;
     margin: 0 auto;
     padding: 35px 0 55px;
-}
-
-.solicitud-volver {
-    display: inline-block;
-    margin-bottom: 25px;
 }
 
 .solicitud-card,
@@ -854,16 +799,6 @@ hr {
     margin-bottom: 25px;
 }
 
-@media (max-width: 600px) {
-    .solicitud-container {
-        width: 94%;
-    }
-
-    .solicitud-card {
-        padding: 20px;
-    }
-}
-
 .detalle-boton-adoptar {
     display: inline-block;
     margin-top: 25px;
@@ -880,7 +815,6 @@ hr {
     color: var(--blanco);
 }
 
-
 /* =========================================
    PAWMATCH - MIS SOLICITUDES
    ========================================= */
@@ -890,11 +824,6 @@ hr {
     max-width: 950px;
     margin: 0 auto;
     padding: 35px 0 55px;
-}
-
-.solicitudes-volver {
-    display: inline-block;
-    margin-bottom: 25px;
 }
 
 .mis-solicitudes-header {
@@ -1026,17 +955,6 @@ hr {
     margin-bottom: 22px;
 }
 
-@media (max-width: 650px) {
-    .mis-solicitudes-container {
-        width: 94%;
-    }
-
-    .solicitud-item {
-        grid-template-columns: 1fr;
-    }
-}
-
-
 /* =========================================
    PAWMATCH - FAVORITOS
    ========================================= */
@@ -1046,11 +964,6 @@ hr {
     max-width: 1100px;
     margin: 0 auto;
     padding: 35px 0 55px;
-}
-
-.favoritos-volver {
-    display: inline-block;
-    margin-bottom: 25px;
 }
 
 .favoritos-header {
@@ -1109,13 +1022,6 @@ hr {
     margin-bottom: 15px;
 }
 
-.favorito-detalles {
-    display: inline-block;
-    margin-bottom: 12px;
-    color: var(--morado-principal);
-    font-weight: 600;
-}
-
 .favorito-quitar {
     width: 100%;
     background: var(--lavanda);
@@ -1150,18 +1056,6 @@ hr {
     margin-bottom: 22px;
 }
 
-@media (max-width: 850px) {
-    .favoritos-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 550px) {
-    .favoritos-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 .favorito-formulario {
     margin-top: 12px;
 }
@@ -1176,4 +1070,54 @@ hr {
 .favorito-boton:hover {
     background: var(--lila);
     color: var(--blanco);
+}
+
+/* =========================================
+   PAWMATCH - ENLACES CON APARIENCIA DE BOTÓN
+   (Mi perfil, Explorar perros, Volver, etc.)
+   ========================================= */
+
+.inicio-bienvenida a,
+.inicio-informacion a,
+.catalogo-volver,
+.detalle-volver,
+.solicitud-volver,
+.solicitudes-volver,
+.favoritos-volver,
+.favorito-detalles {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    margin: 6px 6px 6px 0;
+    border: 1px solid var(--lavanda);
+    border-radius: 9px;
+    background: var(--lavanda-claro);
+    color: var(--morado-oscuro);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transicion);
+}
+
+.inicio-bienvenida a:hover,
+.inicio-informacion a:hover,
+.catalogo-volver:hover,
+.detalle-volver:hover,
+.solicitud-volver:hover,
+.solicitudes-volver:hover,
+.favoritos-volver:hover,
+.favorito-detalles:hover {
+    background: var(--morado-principal);
+    border-color: var(--morado-principal);
+    color: var(--blanco);
+    transform: translateY(-1px);
+}
+
+/* Separación inferior de los botones "Volver" */
+.catalogo-volver,
+.detalle-volver,
+.solicitud-volver,
+.solicitudes-volver,
+.favoritos-volver {
+    margin-bottom: 25px;
 }
